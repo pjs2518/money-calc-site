@@ -444,6 +444,143 @@ test('잘못된 전세·월세 입력 → 오류', () => {
   assert.ok(r.errors.length >= 5);
 });
 
+console.log('\n[8] 퇴직금 · 퇴직소득세 (2026년 기준)');
+test('근속연수공제 구간 (소득세법 제48조)', () => {
+  assert.strictEqual(calc.serviceYearDeduction(3), 3000000);
+  assert.strictEqual(calc.serviceYearDeduction(5), 5000000);
+  assert.strictEqual(calc.serviceYearDeduction(10), 15000000);
+  assert.strictEqual(calc.serviceYearDeduction(20), 40000000);
+  assert.strictEqual(calc.serviceYearDeduction(25), 55000000);
+});
+test('환산급여공제 구간 (소득세법 제48조)', () => {
+  assert.strictEqual(calc.conversionWageDeduction(5000000), 5000000);
+  assert.strictEqual(calc.conversionWageDeduction(8000000), 8000000);
+  assert.strictEqual(calc.conversionWageDeduction(70000000), 45200000);
+  assert.strictEqual(calc.conversionWageDeduction(100000000), 61700000);
+  assert.strictEqual(calc.conversionWageDeduction(300000000), 151700000);
+  assert.strictEqual(calc.conversionWageDeduction(102000000), 62600000);
+});
+test('날짜 파싱: 하이픈·점·슬래시 표기와 잘못된 날짜', () => {
+  const a = calc.parseDate('2026-12-31');
+  assert.strictEqual(a.year, 2026);
+  assert.strictEqual(a.month, 12);
+  assert.strictEqual(a.day, 31);
+  assert.strictEqual(calc.parseDate('2026.1.5').day, 5);
+  assert.strictEqual(calc.parseDate('2026/01/05').month, 1);
+  assert.strictEqual(calc.parseDate('2026-02-30'), null);
+  assert.strictEqual(calc.parseDate('2026-13-01'), null);
+  assert.strictEqual(calc.parseDate(''), null);
+  assert.strictEqual(calc.parseDate(undefined), null);
+});
+test('3개월 전 날짜는 말일을 넘기지 않는다', () => {
+  const a = calc.shiftMonths({ year: 2026, month: 12, day: 31 }, -3);
+  assert.strictEqual(a.month, 9);
+  assert.strictEqual(a.day, 30);
+  const b = calc.shiftMonths({ year: 2026, month: 5, day: 31 }, -3);
+  assert.strictEqual(b.month, 2);
+  assert.strictEqual(b.day, 28);
+});
+
+const sevBase = {
+  hireDate: '2020-01-01',
+  resignDate: '2026-12-31',
+  payMode: 'monthly',
+  payAmount: 3500000,
+  annualBonus: 7000000,
+  annualLeaveAllowance: 0
+};
+test('기본 시나리오: 재직 2,556일 · 3개월 92일 · 퇴직금 27,972,901원', () => {
+  const r = calc.severance(sevBase);
+  assert.strictEqual(r.ok, true);
+  assert.strictEqual(r.eligible, true);
+  assert.strictEqual(r.workDays, 2556);
+  assert.strictEqual(r.payDays, 92);
+  assert.strictEqual(r.threeMonthPay, 10500000);
+  assert.strictEqual(r.bonusShare, 1750000);
+  close(r.workYears, 7.0027, 0.0001, 'workYears');
+  close(r.averageDailyWage, 133152.1739, 0.01, 'averageDailyWage');
+  assert.strictEqual(r.severancePay, 27972901);
+});
+test('퇴직소득세 체계: 근속연수공제 → 환산급여 → 환산급여공제 → 기본세율', () => {
+  const r = calc.severance(sevBase);
+  assert.strictEqual(r.taxYears, 7.0027);
+  assert.strictEqual(r.serviceDeduction, 9005400);
+  assert.strictEqual(r.convertedWage, 32503179);
+  assert.strictEqual(r.convertedDeduction, 22701907);
+  assert.strictEqual(r.taxBase, 9801272);
+  assert.strictEqual(r.incomeTax, 343170);
+  assert.strictEqual(r.localIncomeTax, 34310);
+  assert.strictEqual(r.totalTax, 377480);
+  assert.strictEqual(r.netSeverance, 27595421);
+  close(r.effectiveTaxRate, 1.3494, 0.001, 'effectiveTaxRate');
+  assert.strictEqual(r.irpTaxDeferred, 377480);
+  assert.strictEqual(r.verdict.level, 'good');
+});
+test('월급여 모드와 3개월 합계 모드는 같은 결과를 낸다', () => {
+  const monthly = calc.severance(sevBase);
+  const total = calc.severance(Object.assign({}, sevBase, { payMode: 'total', payAmount: 10500000 }));
+  assert.strictEqual(total.severancePay, monthly.severancePay);
+  assert.strictEqual(total.netSeverance, monthly.netSeverance);
+  close(total.monthlyPay, 3500000, 1e-6, 'monthlyPay');
+});
+test('연간 상여금·연차수당은 3/12만 평균임금에 반영된다', () => {
+  const r = calc.severance(
+    Object.assign({}, sevBase, { annualBonus: 12000000, annualLeaveAllowance: 1200000 })
+  );
+  assert.strictEqual(r.bonusShare, 3000000);
+  assert.strictEqual(r.leaveShare, 300000);
+  assert.strictEqual(r.averageWageTotal, 10500000 + 3000000 + 300000);
+  const only = calc.severance(Object.assign({}, sevBase, { annualBonus: 0, annualLeaveAllowance: 0 }));
+  assert.ok(r.severancePay > only.severancePay);
+});
+test('1년 미만(305일) 근속 → 법정 퇴직금 미발생, 세금 0원', () => {
+  const r = calc.severance({ hireDate: '2026-03-01', resignDate: '2026-12-31', payMode: 'total', payAmount: 9000000 });
+  assert.strictEqual(r.ok, true);
+  assert.strictEqual(r.workDays, 305);
+  assert.strictEqual(r.eligible, false);
+  assert.strictEqual(r.severancePay, 0);
+  assert.strictEqual(r.netSeverance, 0);
+  assert.strictEqual(r.totalTax, 0);
+  assert.strictEqual(r.verdict.level, 'bad');
+  assert.ok(r.reasons.length >= 1);
+  close(r.averageDailyWage, 97826.087, 0.01, 'averageDailyWage');
+});
+test('정확히 365일 근속이면 지급 대상', () => {
+  const r = calc.severance({ hireDate: '2025-01-01', resignDate: '2026-01-01', payMode: 'monthly', payAmount: 3000000 });
+  assert.strictEqual(r.workDays, 365);
+  assert.strictEqual(r.eligible, true);
+  assert.ok(r.severancePay > 0);
+});
+test('근속연수 1년 미만은 1년으로 보고 세금을 계산한다', () => {
+  const r = calc.severance({ hireDate: '2025-01-01', resignDate: '2026-01-01', payMode: 'monthly', payAmount: 3000000 });
+  assert.strictEqual(r.taxYears, 1);
+  assert.strictEqual(r.serviceDeduction, 1000000);
+});
+test('3개월 일수를 직접 넣으면 그 값으로 나눈다', () => {
+  const auto = calc.severance(sevBase);
+  const manual = calc.severance(Object.assign({}, sevBase, { payDays: 90 }));
+  assert.strictEqual(manual.payDays, 90);
+  assert.ok(manual.averageDailyWage > auto.averageDailyWage);
+  assert.ok(manual.severancePay > auto.severancePay);
+});
+test('점(.) 형식 날짜도 받아들인다', () => {
+  const r = calc.severance(Object.assign({}, sevBase, { hireDate: '2020.1.1', resignDate: '2026.12.31' }));
+  assert.strictEqual(r.ok, true);
+  assert.strictEqual(r.workDays, 2556);
+});
+test('퇴사일이 입사일보다 앞서거나 날짜가 잘못되면 오류', () => {
+  const r1 = calc.severance(Object.assign({}, sevBase, { resignDate: '2019-12-31' }));
+  assert.strictEqual(r1.ok, false);
+  assert.ok(r1.errors.join(' ').indexOf('퇴사일은 입사일보다') !== -1);
+  const r2 = calc.severance(Object.assign({}, sevBase, { hireDate: '2020-02-30' }));
+  assert.strictEqual(r2.ok, false);
+  const r3 = calc.severance({ hireDate: '', resignDate: '', payMode: 'monthly', payAmount: 0 });
+  assert.strictEqual(r3.ok, false);
+  assert.ok(r3.errors.length >= 3);
+  const r4 = calc.severance(Object.assign({}, sevBase, { annualBonus: -1 }));
+  assert.strictEqual(r4.ok, false);
+});
+
 console.log('\n──────────────────────────────');
 console.log('통과 ' + pass + ' / 실패 ' + fail + ' (전체 ' + (pass + fail) + ')');
 if (fail > 0) {

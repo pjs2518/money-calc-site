@@ -864,6 +864,228 @@
   }
 
   /* ---------------------------------------------------------------
+   * 7) 퇴직금 (법정퇴직금 + 퇴직소득세 개략 추정)
+   * -------------------------------------------------------------
+   * 근로자퇴직급여 보장법 제8조(퇴직금 지급)·제4조(적용 범위),
+   * 같은 법 시행령 제5조(평균임금 산정), 근로기준법 제2조 제1항 제6호(평균임금),
+   * 소득세법 제48조(퇴직소득공제)·제55조 제2항(퇴직소득 기본세율)을 그대로 옮겼습니다.
+   * 연간 상여금·연차수당은 법령이 정한 3개월분(연 3/12)으로 환산해 반영합니다.
+   */
+
+  var SEVERANCE_RULES = {
+    minServiceDays: 365, // 계속근로기간 1년 이상이어야 법정 퇴직금 발생
+    monthlyDays: 30, // 1일 평균임금 × 30일분
+    bonusShare: 3 / 12, // 연간 상여금의 3/12
+    leaveShare: 3 / 12, // 연간 미사용 연차수당의 3/12
+    defaultPayDays: 91, // 퇴사일을 알 수 없을 때 쓰는 최근 3개월 일수
+    localIncomeTaxRate: 0.1, // 지방소득세 = 퇴직소득세 × 10%
+    maxServiceDays: 365 * 50,
+    maxPay: 100 * EOK
+  };
+
+  var DATE_PATTERN = /^(\d{4})[-./](\d{1,2})[-./](\d{1,2})$/;
+  var DAY_MS = 86400000;
+
+  /** 'YYYY-MM-DD' · 'YYYY.MM.DD' · 'YYYY/MM/DD' → UTC 기준 날짜 객체 (없으면 null) */
+  function parseDate(value) {
+    if (value instanceof Date) {
+      if (isNaN(value.getTime())) return null;
+      return { year: value.getFullYear(), month: value.getMonth() + 1, day: value.getDate(), ms: Date.UTC(value.getFullYear(), value.getMonth(), value.getDate()) };
+    }
+    if (value === null || value === undefined) return null;
+    var match = DATE_PATTERN.exec(String(value).trim());
+    if (!match) return null;
+    var year = Number(match[1]);
+    var month = Number(match[2]);
+    var day = Number(match[3]);
+    var ms = Date.UTC(year, month - 1, day);
+    var date = new Date(ms);
+    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+    return { year: year, month: month, day: day, ms: ms };
+  }
+
+  /** 말일을 넘기지 않도록 월을 더한다 (2026-12-31 − 3개월 = 2026-09-30) */
+  function shiftMonths(target, months) {
+    var total = target.year * 12 + (target.month - 1) + months;
+    var year = Math.floor(total / 12);
+    var month = (total % 12 + 12) % 12;
+    var lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+    var day = Math.min(target.day, lastDay);
+    return { year: year, month: month + 1, day: day, ms: Date.UTC(year, month, day) };
+  }
+
+  /** 근속연수공제 (소득세법 제48조 제1항 제2호) */
+  function serviceYearDeduction(years) {
+    if (!(years > 0)) return 0;
+    if (years <= 5) return 1000000 * years;
+    if (years <= 10) return 5000000 + 2000000 * (years - 5);
+    if (years <= 20) return 15000000 + 2500000 * (years - 10);
+    return 40000000 + 3000000 * (years - 20);
+  }
+
+  /** 환산급여공제 (소득세법 제48조 제1항 제3호) */
+  function conversionWageDeduction(wage) {
+    if (!(wage > 0)) return 0;
+    if (wage <= 8000000) return wage;
+    if (wage <= 70000000) return 8000000 + (wage - 8000000) * 0.6;
+    if (wage <= 100000000) return 45200000 + (wage - 70000000) * 0.55;
+    if (wage <= 300000000) return 61700000 + (wage - 100000000) * 0.45;
+    return 151700000 + (wage - 300000000) * 0.35;
+  }
+
+  /**
+   * 퇴직금 계산
+   * @param {object} input
+   * @param {string} input.hireDate 입사일 (YYYY-MM-DD)
+   * @param {string} input.resignDate 퇴사일 (YYYY-MM-DD)
+   * @param {'monthly'|'total'} [input.payMode] 월급 입력('monthly') 또는 3개월 합계 입력('total', 기본)
+   * @param {number} input.payAmount 월급여 또는 최근 3개월 급여 합계(원, 세전)
+   * @param {number} [input.annualBonus] 연간 상여금 총액(원, 기본 0)
+   * @param {number} [input.annualLeaveAllowance] 연간 미사용 연차수당(원, 기본 0)
+   * @param {number} [input.payDays] 최근 3개월 총 일수 (기본: 퇴사일 기준 실제 3개월 일수)
+   */
+  function severance(input) {
+    var hire = parseDate(input.hireDate);
+    var resign = parseDate(input.resignDate);
+    var payMode = input.payMode === 'monthly' ? 'monthly' : 'total';
+    var payAmount = toNumber(input.payAmount);
+    var bonusInput = input.annualBonus === undefined || input.annualBonus === null || input.annualBonus === '' ? 0 : toNumber(input.annualBonus);
+    var leaveInput =
+      input.annualLeaveAllowance === undefined || input.annualLeaveAllowance === null || input.annualLeaveAllowance === ''
+        ? 0
+        : toNumber(input.annualLeaveAllowance);
+    var payDaysInput =
+      input.payDays === undefined || input.payDays === null || input.payDays === '' ? NaN : Math.round(toNumber(input.payDays));
+
+    var errors = [];
+    if (!hire) errors.push('입사일을 YYYY-MM-DD 형식으로 입력해 주세요.');
+    if (!resign) errors.push('퇴사일을 YYYY-MM-DD 형식으로 입력해 주세요.');
+    if (!(payAmount > 0)) errors.push('최근 3개월 급여(또는 월급여)를 0보다 크게 입력해 주세요.');
+    if (payAmount > SEVERANCE_RULES.maxPay) errors.push('급여는 100억원 이하로 입력해 주세요.');
+    if (!(bonusInput >= 0)) errors.push('연간 상여금은 0원 이상으로 입력해 주세요.');
+    if (bonusInput > SEVERANCE_RULES.maxPay) errors.push('연간 상여금은 100억원 이하로 입력해 주세요.');
+    if (!(leaveInput >= 0)) errors.push('연간 미사용 연차수당은 0원 이상으로 입력해 주세요.');
+    if (leaveInput > SEVERANCE_RULES.maxPay) errors.push('연간 미사용 연차수당은 100억원 이하로 입력해 주세요.');
+    if (hire && resign && resign.ms < hire.ms) errors.push('퇴사일은 입사일보다 뒤여야 합니다.');
+    if (hire && resign && (resign.ms - hire.ms) / DAY_MS > SEVERANCE_RULES.maxServiceDays) {
+      errors.push('재직기간은 50년 이하로 입력해 주세요.');
+    }
+    if (errors.length) return { ok: false, errors: errors };
+
+    // 재직일수: 입사일부터 퇴사일까지(퇴사일 당일은 재직일수에 포함하지 않음)
+    var workDays = Math.round((resign.ms - hire.ms) / DAY_MS);
+    var eligible = workDays >= SEVERANCE_RULES.minServiceDays;
+
+    // 최근 3개월 일수: 퇴사일 직전 3개월(예: 2026-12-31 퇴사 → 2026-10-01 ~ 12-31, 92일)
+    var threeMonthsAgo = shiftMonths(resign, -3);
+    var autoPayDays = Math.round((resign.ms - threeMonthsAgo.ms) / DAY_MS);
+    var payDays = payDaysInput >= 28 && payDaysInput <= 184 ? payDaysInput : autoPayDays || SEVERANCE_RULES.defaultPayDays;
+
+    var monthlyPay = payMode === 'monthly' ? payAmount : payAmount / 3;
+    var threeMonthPay = payMode === 'monthly' ? payAmount * 3 : payAmount;
+    var bonusShare = bonusInput * SEVERANCE_RULES.bonusShare;
+    var leaveShare = leaveInput * SEVERANCE_RULES.leaveShare;
+    var averageWageTotal = threeMonthPay + bonusShare + leaveShare;
+    var averageDailyWage = averageWageTotal / payDays;
+    // 1년 미만이면 법정 퇴직금은 0원입니다(평균임금은 참고값으로 남깁니다)
+    var severancePay = eligible ? Math.round(averageDailyWage * SEVERANCE_RULES.monthlyDays * (workDays / 365)) : 0;
+
+    var workYears = workDays / 365;
+    var taxYears = Math.round(Math.max(workYears, 1) * 10000) / 10000; // 2024년 이후 퇴직분: 재직일수 ÷ 365, 1년 미만은 1년
+
+    var serviceDeduction = 0;
+    var convertedWage = 0;
+    var convertedDeduction = 0;
+    var taxBase = 0;
+    var convertedTax = 0;
+    var incomeTax = 0;
+    var localIncomeTax = 0;
+
+    if (eligible && severancePay > 0) {
+      serviceDeduction = Math.round(Math.min(serviceYearDeduction(taxYears), severancePay));
+      var afterService = Math.max(0, severancePay - serviceDeduction);
+      convertedWage = Math.round((afterService * 12) / taxYears);
+      convertedDeduction = Math.round(Math.min(conversionWageDeduction(convertedWage), convertedWage));
+      taxBase = Math.max(0, Math.floor(convertedWage - convertedDeduction));
+      convertedTax = basicIncomeTax(taxBase);
+      incomeTax = floor10((convertedTax * taxYears) / 12);
+      localIncomeTax = floor10(incomeTax * SEVERANCE_RULES.localIncomeTaxRate);
+    }
+
+    var totalTax = incomeTax + localIncomeTax;
+    var netSeverance = Math.max(0, severancePay - totalTax);
+    var effectiveTaxRate = severancePay > 0 ? (totalTax / severancePay) * 100 : 0;
+
+    var reasons = [];
+    if (!eligible) {
+      reasons.push(
+        '계속근로기간이 ' + workDays + '일(약 ' + workYears.toFixed(1) + '년)로 1년 미만입니다. 근로자퇴직급여 보장법 제4조에 따라 법정 퇴직금 지급 대상이 아닙니다.'
+      );
+      reasons.push('취업규칙이나 근로계약에서 정한 사내 퇴직금, 퇴직연금(DB·DC) 부담금은 별도로 확인해 보세요.');
+    }
+
+    var verdict;
+    if (!eligible) {
+      verdict = {
+        level: 'bad',
+        title: '법정 퇴직금이 발생하지 않습니다 (계속근로 1년 미만)',
+        detail: reasons.join(' ')
+      };
+    } else {
+      verdict = {
+        level: 'good',
+        title: '법정 퇴직금은 세전 ' + formatKoreanAmount(severancePay) + '입니다',
+        detail:
+          '재직 ' +
+          workDays +
+          '일(약 ' +
+          workYears.toFixed(1) +
+          '년) · 1일 평균임금 ' +
+          formatKoreanAmount(Math.round(averageDailyWage)) +
+          ' 기준입니다. 퇴직소득세·지방소득세를 빼면 약 ' +
+          formatKoreanAmount(netSeverance) +
+          '을 받습니다.'
+      };
+    }
+
+    return {
+      ok: true,
+      eligible: eligible,
+      reasons: reasons,
+      hireDate: input.hireDate,
+      resignDate: input.resignDate,
+      workDays: workDays,
+      workYears: workYears,
+      minServiceDays: SEVERANCE_RULES.minServiceDays,
+      payMode: payMode,
+      monthlyPay: monthlyPay,
+      threeMonthPay: threeMonthPay,
+      payDays: payDays,
+      autoPayDays: autoPayDays,
+      annualBonus: bonusInput,
+      bonusShare: bonusShare,
+      annualLeaveAllowance: leaveInput,
+      leaveShare: leaveShare,
+      averageWageTotal: averageWageTotal,
+      averageDailyWage: averageDailyWage,
+      severancePay: severancePay,
+      taxYears: taxYears,
+      serviceDeduction: serviceDeduction,
+      convertedWage: convertedWage,
+      convertedDeduction: convertedDeduction,
+      taxBase: taxBase,
+      convertedTax: convertedTax,
+      incomeTax: incomeTax,
+      localIncomeTax: localIncomeTax,
+      totalTax: totalTax,
+      netSeverance: netSeverance,
+      effectiveTaxRate: effectiveTaxRate,
+      irpTaxDeferred: eligible ? totalTax : 0,
+      verdict: verdict
+    };
+  }
+
+  /* ---------------------------------------------------------------
    * 내보내기
    * ------------------------------------------------------------- */
 
@@ -891,7 +1113,14 @@
     dsr: dsr,
     RENT_LEGAL_CAP: RENT_LEGAL_CAP,
     rentCompare: rentCompare,
-    rent: rentCompare
+    rent: rentCompare,
+    SEVERANCE_RULES: SEVERANCE_RULES,
+    parseDate: parseDate,
+    shiftMonths: shiftMonths,
+    serviceYearDeduction: serviceYearDeduction,
+    conversionWageDeduction: conversionWageDeduction,
+    severance: severance,
+    severancePay: severance
   };
 
   if (typeof module !== 'undefined' && module.exports) {

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>생활금융 계산기 | 월급 실수령액·DSR 대출 한도·전세 vs 월세·대환·근로장려금·취득세 (2026년 기준)</title>
-<meta name="description" content="월급 실수령액(4대보험·근로소득세), DSR 대출 한도(스트레스 금리), 전세 vs 월세 유불리(전월세 전환율), 주담대 갈아타기 손익, 근로장려금, 주택 취득세를 2026년 기준으로 바로 계산합니다. 입력값은 서버로 전송되지 않고 브라우저에서만 계산됩니다.">
-<meta name="keywords" content="월급 실수령액 계산기, 실수령액, 연봉 실수령액, 4대보험 계산기, 근로소득세 계산기, DSR 계산기, DSR 대출 한도, 스트레스 DSR, 전세 월세 계산기, 전월세 전환율, 전세대출 이자, 대환대출 계산기, 주담대 갈아타기, 근로장려금 계산기, 근로장려금 자격, 취득세 계산기, 취득세율, 지방교육세, 농어촌특별세">
+<title>생활금융 계산기 | 월급 실수령액·DSR 대출 한도·전세 vs 월세·대환·근로장려금·취득세·퇴직금 (2026년 기준)</title>
+<meta name="description" content="월급 실수령액(4대보험·근로소득세), DSR 대출 한도(스트레스 금리), 전세 vs 월세 유불리(전월세 전환율), 주담대 갈아타기 손익, 근로장려금, 주택 취득세, 퇴직금(퇴직소득세 포함)을 2026년 기준으로 바로 계산합니다. 입력값은 서버로 전송되지 않고 브라우저에서만 계산됩니다.">
+<meta name="keywords" content="월급 실수령액 계산기, 실수령액, 연봉 실수령액, 4대보험 계산기, 근로소득세 계산기, DSR 계산기, DSR 대출 한도, 스트레스 DSR, 전세 월세 계산기, 전월세 전환율, 전세대출 이자, 대환대출 계산기, 주담대 갈아타기, 근로장려금 계산기, 근로장려금 자격, 취득세 계산기, 취득세율, 지방교육세, 농어촌특별세, 퇴직금 계산기, 퇴직금 계산, 퇴직소득세, 평균임금, 근속연수공제, 퇴직연금 IRP">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="author" content="생활금융 계산기">
 <meta name="theme-color" content="#1b4d89">
@@ -16,13 +16,13 @@
 <!-- 소셜 공유 미리보기 -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="생활금융 계산기">
-<meta property="og:title" content="생활금융 계산기 — 월급 실수령액·DSR·전세월세·대환·근로장려금·취득세">
-<meta property="og:description" content="월급 실수령액, DSR 대출 한도, 전세 vs 월세, 대출 갈아타기 손익, 근로장려금, 주택 취득세를 2026년 기준으로 계산합니다.">
+<meta property="og:title" content="생활금융 계산기 — 월급 실수령액·DSR·전세월세·대환·근로장려금·취득세·퇴직금">
+<meta property="og:description" content="월급 실수령액, DSR 대출 한도, 전세 vs 월세, 대출 갈아타기 손익, 근로장려금, 주택 취득세, 퇴직금과 퇴직소득세를 2026년 기준으로 계산합니다.">
 <meta property="og:url" content="https://jolly-pony-f14e83.netlify.app/">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="생활금융 계산기 — 월급 실수령액·DSR·전세월세·대환·근로장려금·취득세">
-<meta name="twitter:description" content="월급 실수령액, DSR 대출 한도, 전세 vs 월세, 대출 갈아타기 손익, 근로장려금, 주택 취득세를 2026년 기준으로 계산합니다.">
+<meta name="twitter:title" content="생활금융 계산기 — 월급 실수령액·DSR·전세월세·대환·근로장려금·취득세·퇴직금">
+<meta name="twitter:description" content="월급 실수령액, DSR 대출 한도, 전세 vs 월세, 대출 갈아타기 손익, 근로장려금, 주택 취득세, 퇴직금과 퇴직소득세를 2026년 기준으로 계산합니다.">
 
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b4d89'/%3E%3Ctext x='32' y='44' font-family='sans-serif' font-size='34' font-weight='700' fill='%23fff' text-anchor='middle'%3E%E2%82%A9%3C/text%3E%3C/svg%3E">
@@ -44,7 +44,7 @@
       "name": "생활금융 계산기",
       "url": "https://jolly-pony-f14e83.netlify.app/",
       "inLanguage": "ko",
-      "description": "월급 실수령액, DSR 대출 한도, 전세·월세 비교, 주담대 대환 손익, 근로장려금 자격·예상액, 주택 취득세를 계산하는 무료 도구 모음"
+      "description": "월급 실수령액, DSR 대출 한도, 전세·월세 비교, 주담대 대환 손익, 근로장려금 자격·예상액, 주택 취득세, 퇴직금과 퇴직소득세를 계산하는 무료 도구 모음"
     },
     {
       "@type": "WebApplication",
@@ -59,7 +59,7 @@
         "price": "0",
         "priceCurrency": "KRW"
       },
-      "description": "월급 실수령액(4대보험·근로소득세), DSR 대출 한도(스트레스 금리), 전세 vs 월세 유불리(전월세 전환율), 주담대 갈아타기, 근로장려금, 주택 취득세를 2026년 기준으로 계산합니다."
+      "description": "월급 실수령액(4대보험·근로소득세), DSR 대출 한도(스트레스 금리), 전세 vs 월세 유불리(전월세 전환율), 주담대 갈아타기, 근로장려금, 주택 취득세, 퇴직금(퇴직소득세 포함)을 2026년 기준으로 계산합니다."
     },
     {
       "@type": "FAQPage",
@@ -119,6 +119,22 @@
             "@type": "Answer",
             "text": "전세는 전세대출 이자와 내 현금의 기회비용을, 월세는 월세와 월세 보증금 대출 이자·기회비용을 합해 월 주거비를 비교합니다. 월세 보증금과 월세로 계산한 전월세 전환율이 높을수록 월세 부담이 큽니다. 2026년 12월 기준 법정 전환율 상한은 기준금리 3.25%에 2%p를 더한 5.25%입니다."
           }
+        },
+        {
+          "@type": "Question",
+          "name": "퇴직금은 어떻게 계산하고, 1년을 채우지 못하면 받을 수 없나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "법정 퇴직금은 근로자퇴직급여 보장법 제8조에 따라 1일 평균임금 × 30일 × (총 재직일수 ÷ 365)로 계산합니다. 1일 평균임금은 퇴직 전 3개월에 지급된 임금 총액(연간 상여금과 미사용 연차수당은 3/12)을 그 3개월의 일수로 나눈 금액입니다. 같은 법 제4조에 따라 계속근로기간이 1년 미만이거나 4주 평균 1주 소정근로시간이 15시간 미만이면 법정 퇴직금 지급 대상이 아닙니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "퇴직금에서 세금은 얼마나 떼나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "퇴직소득은 근로소득과 합산하지 않고 분리과세합니다. 퇴직금에서 근속연수공제(5년 이하 연 100만원, 5~10년 500만원 + 연 200만원, 10~20년 1,500만원 + 연 250만원, 20년 초과 4,000만원 + 연 300만원)를 빼고, 12를 곱해 근속연수로 나눈 환산급여에서 다시 환산급여공제를 뺀 금액에 기본세율(6~45%)을 적용한 뒤 근속연수 ÷ 12를 곱해 산출세액을 구합니다. 여기에 지방소득세 10%가 더해집니다. 퇴직금을 IRP로 이체하면 연금을 받을 때까지 과세가 미뤄집니다."
+          }
         }
       ]
     }
@@ -145,6 +161,7 @@
       <a href="#calc-salary">실수령액</a>
       <a href="#calc-dsr">DSR</a>
       <a href="#calc-rent">전세·월세</a>
+      <a href="#calc-sev">퇴직금</a>
       <a href="#sources">근거</a>
     </nav>
   </div>
@@ -159,7 +176,7 @@
       <h1 class="hero__title">돈이 오가는 결정 앞에서,<br><em>숫자부터</em> 확인하세요</h1>
       <p class="hero__lead">
         대출을 갈아타면 남는 장사인지, 이번 달 통장에 월급이 얼마나 들어오는지, 내 연봉으로 대출 한도는 얼마인지, 전세와 월세 중 어디가 유리한지.
-        막연히 검색하는 대신 내 조건을 넣고 바로 계산해 보세요. 6개 계산기 모두 계산식과 근거 법령을 함께 적어 두었습니다.
+        막연히 검색하는 대신 내 조건을 넣고 바로 계산해 보세요. 7개 계산기 모두 계산식과 근거 법령을 함께 적어 두었습니다.
       </p>
       <ul class="hero__chips">
         <li>입력값 서버 전송 없음</li>
@@ -200,6 +217,9 @@
         </button>
         <button class="tab" id="tab-rent" role="tab" aria-selected="false" aria-controls="calc-rent" tabindex="-1" data-panel="calc-rent">
           <span class="tab__num">6</span>전세·월세
+        </button>
+        <button class="tab" id="tab-sev" role="tab" aria-selected="false" aria-controls="calc-sev" tabindex="-1" data-panel="calc-sev">
+          <span class="tab__num">7</span>퇴직금
         </button>
       </div>
     </div>
@@ -1565,6 +1585,282 @@
     </section>
 
     <!-- =========================================================
+         계산기 7 · 퇴직금
+         ========================================================= -->
+    <section class="panel" id="calc-sev" role="tabpanel" aria-labelledby="tab-sev" tabindex="0" hidden>
+      <div class="panel__head">
+        <span class="panel__kicker">계산기 7</span>
+        <h2 class="panel__title">퇴직금 계산기 (퇴직소득세 포함)</h2>
+        <p class="panel__lead">
+          입사일·퇴사일과 최근 3개월 급여를 넣으면 <strong>법정 퇴직금(세전)</strong>과
+          <strong>퇴직소득세·지방소득세</strong>를 뺀 <strong>예상 실수령 퇴직금</strong>을 계산합니다.
+          상여금과 미사용 연차수당은 연간 금액의 3/12을 평균임금에 더하고, 재직일수로 1년 이상 여부를 먼저 판정합니다.
+          이직·퇴사 전에 통장에 실제로 들어올 금액을 확인해 두세요.
+        </p>
+      </div>
+
+      <div class="card">
+        <form class="calc-form" id="sev-form" novalidate>
+          <div class="field-row">
+            <div class="field" data-field="hireDate">
+              <label class="field__label" for="sev-hire">입사일</label>
+              <div class="input-wrap">
+                <input class="input" id="sev-hire" name="hireDate" type="date" value="2020-01-01">
+              </div>
+              <p class="field__hint">근로계약서의 입사일. 수습기간도 계속근로기간에 들어갑니다.</p>
+              <p class="field__message" role="alert"></p>
+            </div>
+            <div class="field" data-field="resignDate">
+              <label class="field__label" for="sev-resign">퇴사일</label>
+              <div class="input-wrap">
+                <input class="input" id="sev-resign" name="resignDate" type="date" value="2026-12-31">
+              </div>
+              <p class="field__hint">마지막 근무일의 다음 날(퇴직일)입니다. 날짜를 넣으면 재직일수와 1년 이상 여부를 자동으로 판정합니다.</p>
+              <p class="field__message" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="field" data-field="pay">
+            <div class="field__head">
+              <label class="field__label" for="sev-pay">급여 (세전)</label>
+              <div class="unit-toggle" role="group" aria-label="금액 단위 선택" data-target="sev-pay">
+                <button type="button" class="unit-toggle__btn is-active" data-unit="man">만원</button>
+                <button type="button" class="unit-toggle__btn" data-unit="won">원</button>
+              </div>
+            </div>
+            <div class="segmented" role="radiogroup" aria-label="급여 입력 방식">
+              <div class="segmented__item">
+                <input type="radio" name="payMode" id="sev-pay-monthly" value="monthly" checked>
+                <label class="segmented__label" for="sev-pay-monthly">월급여</label>
+              </div>
+              <div class="segmented__item">
+                <input type="radio" name="payMode" id="sev-pay-total" value="total">
+                <label class="segmented__label" for="sev-pay-total">3개월 합계</label>
+              </div>
+            </div>
+            <div class="input-wrap">
+              <input class="input" id="sev-pay" name="payAmount" type="text" inputmode="numeric" value="350" autocomplete="off" aria-describedby="sev-pay-hint">
+              <span class="input-wrap__unit" data-unit-label="sev-pay">만원</span>
+            </div>
+            <p class="field__hint" id="sev-pay-hint">월급여 350만원이면 350을 입력하세요. ‘3개월 합계’를 고르면 1,050처럼 3개월치를 넣습니다.</p>
+            <p class="field__message" role="alert"></p>
+          </div>
+
+          <div class="field-row">
+            <div class="field" data-field="bonus">
+              <div class="field__head">
+                <label class="field__label" for="sev-bonus">연간 상여금 총액</label>
+                <div class="unit-toggle" role="group" aria-label="금액 단위 선택" data-target="sev-bonus">
+                  <button type="button" class="unit-toggle__btn is-active" data-unit="man">만원</button>
+                  <button type="button" class="unit-toggle__btn" data-unit="won">원</button>
+                </div>
+              </div>
+              <div class="input-wrap">
+                <input class="input" id="sev-bonus" name="annualBonus" type="text" inputmode="numeric" value="700" autocomplete="off" aria-describedby="sev-bonus-hint">
+                <span class="input-wrap__unit" data-unit-label="sev-bonus">만원</span>
+              </div>
+              <p class="field__hint" id="sev-bonus-hint">상여·성과급을 1년치로 합친 금액입니다. 3개월분(연 3/12)만 평균임금에 더합니다. 없으면 0.</p>
+              <p class="field__message" role="alert"></p>
+            </div>
+            <div class="field" data-field="leave">
+              <div class="field__head">
+                <label class="field__label" for="sev-leave">연간 미사용 연차수당</label>
+                <div class="unit-toggle" role="group" aria-label="금액 단위 선택" data-target="sev-leave">
+                  <button type="button" class="unit-toggle__btn is-active" data-unit="man">만원</button>
+                  <button type="button" class="unit-toggle__btn" data-unit="won">원</button>
+                </div>
+              </div>
+              <div class="input-wrap">
+                <input class="input" id="sev-leave" name="annualLeaveAllowance" type="text" inputmode="numeric" value="0" autocomplete="off" aria-describedby="sev-leave-hint">
+                <span class="input-wrap__unit" data-unit-label="sev-leave">만원</span>
+              </div>
+              <p class="field__hint" id="sev-leave-hint">1년치 연차수당을 받았다면 그 금액입니다. 3개월분(연 3/12)만 평균임금에 더합니다. 없으면 0.</p>
+              <p class="field__message" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn btn--primary">퇴직금 계산하기</button>
+            <button type="button" class="btn btn--ghost" data-reset="sev-form">입력 초기화</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="results" id="sev-result" aria-live="polite">
+        <div class="results__empty">입사일·퇴사일과 급여를 넣으면 법정 퇴직금과 예상 실수령액이 계산됩니다.</div>
+      </div>
+
+      <!-- Google AdSense Slot: 결과 하단 (퇴직금) -->
+      <div class="ad-slot" data-ad-slot="sev-bottom" aria-hidden="true">
+        <span class="ad-slot__label">AD</span>
+        <span class="ad-slot__placeholder">광고 영역 — AdSense 승인 후 코드를 넣으면 표시됩니다</span>
+      </div>
+
+      <div class="doc">
+        <div class="doc__section">
+          <h3>이렇게 계산합니다</h3>
+          <p>
+            법정 퇴직금은 <strong>근로자퇴직급여 보장법 제8조</strong>에 따라 ‘1일 평균임금 × 30일분’에
+            재직일수를 반영해 계산합니다. 1일 평균임금은 <strong>근로기준법 제2조 제1항 제6호</strong>의 정의대로
+            퇴직 전 3개월에 지급된 임금 총액을 그 3개월의 일수로 나눈 금액입니다.
+          </p>
+          <div class="formula">
+            <code>1일 평균임금 = (최근 3개월 급여 + 연간 상여금 × 3/12 + 연간 미사용 연차수당 × 3/12) ÷ 최근 3개월 총 일수</code><br>
+            <code>법정 퇴직금(세전) = 1일 평균임금 × 30일 × (총 재직일수 ÷ 365)</code><br>
+            <code>근속연수 = 총 재직일수 ÷ 365 (1년 미만은 1년으로 계산)</code><br>
+            <code>환산급여 = (퇴직금 − 근속연수공제) × 12 ÷ 근속연수</code><br>
+            <code>과세표준 = 환산급여 − 환산급여공제</code><br>
+            <code>퇴직소득세 = 과세표준 × 기본세율(6~45%) × 근속연수 ÷ 12</code><br>
+            <code>지방소득세 = 퇴직소득세 × 10%</code>
+          </div>
+          <ul>
+            <li><strong>재직일수</strong> — 입사일부터 퇴사일까지의 일수입니다. 365일 이상이면 1년 이상으로 보고, 그 미만이면 법정 퇴직금이 발생하지 않습니다.</li>
+            <li><strong>최근 3개월 일수</strong> — 퇴사일 직전 3개월의 실제 일수입니다(예: 2026-12-31 퇴사 → 10월 1일~12월 31일, 92일). 급여를 ‘월급여’로 넣으면 3개월치로 환산해 더합니다.</li>
+            <li><strong>상여금·연차수당</strong> — 3개월 안에 실제로 지급된 금액이 기준이지만, 1년에 한두 번 지급하는 상여금은 법령과 판례에 따라 연간 금액의 3/12로 환산해 넣습니다.</li>
+            <li><strong>1년 미만</strong> — 계속근로기간이 1년 미만이면 법정 퇴직금 지급 대상이 아닙니다(같은 법 제4조). 사내 규정이나 퇴직연금 부담금은 별도입니다.</li>
+          </ul>
+          <div class="table-scroll">
+            <table>
+              <caption>근속연수공제 (소득세법 제48조 제1항 제2호)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">근속연수</th>
+                  <th scope="col">공제액</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">5년 이하</th>
+                  <td>100만원 × 근속연수</td>
+                </tr>
+                <tr>
+                  <th scope="row">5년 초과 ~ 10년 이하</th>
+                  <td>500만원 + 200만원 × (근속연수 − 5)</td>
+                </tr>
+                <tr>
+                  <th scope="row">10년 초과 ~ 20년 이하</th>
+                  <td>1,500만원 + 250만원 × (근속연수 − 10)</td>
+                </tr>
+                <tr>
+                  <th scope="row">20년 초과</th>
+                  <td>4,000만원 + 300만원 × (근속연수 − 20)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <caption>환산급여공제 (소득세법 제48조 제1항 제3호)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">환산급여</th>
+                  <th scope="col">공제액</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">800만원 이하</th>
+                  <td>환산급여 전액</td>
+                </tr>
+                <tr>
+                  <th scope="row">800만원 초과 ~ 7,000만원 이하</th>
+                  <td>800만원 + (환산급여 − 800만원) × 60%</td>
+                </tr>
+                <tr>
+                  <th scope="row">7,000만원 초과 ~ 1억원 이하</th>
+                  <td>4,520만원 + (환산급여 − 7,000만원) × 55%</td>
+                </tr>
+                <tr>
+                  <th scope="row">1억원 초과 ~ 3억원 이하</th>
+                  <td>6,170만원 + (환산급여 − 1억원) × 45%</td>
+                </tr>
+                <tr>
+                  <th scope="row">3억원 초과</th>
+                  <td>1억 5,170만원 + (환산급여 − 3억원) × 35%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            2024년 1월 1일 이후 퇴직분부터 근속연수는 <strong>재직일수 ÷ 365</strong>로 계산하고, 1년 미만은 1년으로 봅니다.
+            퇴직소득은 근로소득과 합산하지 않고 <strong>분리과세</strong>되므로, 연말정산으로 돌려받거나 더 내는 금액이 아닙니다.
+          </p>
+          <div class="callout callout--info">
+            <span class="callout__title">예시: 2020-01-01 입사 · 2026-12-31 퇴사 · 월급여 350만원 · 연간 상여금 700만원</span>
+            <p>
+              재직 2,556일(약 7.0년), 최근 3개월 92일을 기준으로 3개월 급여 1,050만원 + 상여금 3개월분 175만원 = 1,225만원,
+              <strong>1일 평균임금 133,152원</strong>입니다. 여기에 30일과 근속비율을 곱한 <strong>법정 퇴직금은 27,972,901원</strong>,
+              퇴직소득세 343,170원과 지방소득세 34,310원을 빼면 <strong>예상 실수령액은 27,595,421원</strong>입니다.
+            </p>
+          </div>
+        </div>
+
+        <div class="doc__section">
+          <h3>결과를 볼 때 꼭 확인할 것</h3>
+          <ul>
+            <li><strong>3개월 급여에 무엇이 들어가나</strong> — 기본급뿐 아니라 직책수당·야근수당·상여금·연차수당처럼 근로의 대가로 지급된 임금이 모두 평균임금에 들어갑니다. 반면 실비 변상 성격의 출장비·식대(일부)·경조사비는 제외될 수 있습니다.</li>
+            <li><strong>퇴직 전 3개월의 실제 지급액</strong> — 급여가 올랐거나 상여금을 그 3개월 안에 받았다면 평균임금이 달라집니다. 급여명세서로 3개월치를 확인해 넣는 편이 정확합니다.</li>
+            <li><strong>계속근로기간 판정</strong> — 수습기간, 휴직기간, 계약직을 반복해 갱신한 기간은 대체로 계속근로기간에 합산됩니다. 회사가 끊어서 계산했다면 근로계약서와 급여 이력을 모아 두세요.</li>
+            <li><strong>평균임금이 통상임금보다 적을 때</strong> — 근로기준법 제2조 제2항에 따라 평균임금이 통상임금보다 적으면 통상임금을 평균임금으로 봅니다. 이 계산기는 평균임금만 계산합니다.</li>
+            <li><strong>퇴직연금(DB·DC)</strong> — DB형은 법정 퇴직금과 같은 방식으로 적립되고, DC형은 매년 회사가 연간 임금총액의 1/12 이상을 부담합니다. DC형은 운용수익에 따라 금액이 달라지므로 이 계산 결과와 다를 수 있습니다.</li>
+            <li><strong>지급 기한</strong> — 퇴직금은 퇴직일부터 14일 안에 지급해야 합니다(근로자퇴직급여 보장법 제9조). 당사자 합의로 기간을 늘릴 수는 있습니다. 늦어지면 지연이자가 붙습니다.</li>
+          </ul>
+          <div class="callout callout--check">
+            <span class="callout__title">IRP로 받으면 세금이 미뤄집니다</span>
+            <p>
+              퇴직금을 <strong>개인형 퇴직연금(IRP)</strong> 계좌로 이체하면 퇴직소득세를 바로 내지 않고 연금을 받을 때까지 과세가 미뤄집니다.
+              55세 이후 연금으로 받으면 퇴직소득세의 <strong>30%</strong>(10년 넘게 나눠 받으면 40%)를 줄여 주지만,
+              중간에 해지하면 그동안 미뤄 둔 세금에 기타소득세 16.5%가 더 붙습니다.
+            </p>
+          </div>
+        </div>
+
+        <div class="doc__section">
+          <h3>자주 묻는 질문</h3>
+          <div class="faq">
+            <details>
+              <summary>1년을 하루 못 채우면 퇴직금을 한 푼도 못 받나요?</summary>
+              <p>
+                법정 퇴직금(퇴직급여법상 퇴직금제도)은 계속근로기간 1년 이상인 근로자에게 지급합니다. 다만 취업규칙이나 근로계약에서
+                그보다 짧은 기간에도 퇴직금을 주기로 정했다면 그 약정에 따라 받을 수 있고, 퇴직연금 DC형은 가입 첫해부터 부담금이 쌓입니다.
+                계약직으로 1년 미만씩 끊어 일했더라도 업무·장소·시간이 계속 같았다면 전체 기간을 합산해 판단합니다.
+              </p>
+            </details>
+            <details>
+              <summary>퇴직금에도 4대보험이나 연말정산이 붙나요?</summary>
+              <p>
+                붙지 않습니다. 퇴직금은 근로소득이 아니라 퇴직소득으로 분류되어 4대보험료가 부과되지 않고,
+                근로소득 연말정산과도 합산하지 않습니다. 퇴직소득세와 지방소득세만 원천징수되고, 회사가 다음 달 10일까지 신고합니다.
+              </p>
+            </details>
+            <details>
+              <summary>중간정산을 받은 적이 있으면 어떻게 되나요?</summary>
+              <p>
+                중간정산을 받으면 그때까지의 기간은 정산되어 퇴직금 산정에서 빠지고, 정산 시점 이후부터 다시 재직일수를 계산합니다.
+                이 계산기는 중간정산을 반영하지 않으므로, 정산 이력이 있다면 정산일 다음 날을 입사일로 넣어 계산하세요.
+              </p>
+            </details>
+            <details>
+              <summary>회사가 계산한 금액과 다르면 어떻게 하나요?</summary>
+              <p>
+                급여명세서와 근로계약서로 3개월 임금 총액과 재직일수를 먼저 확인하세요. 차이가 크면 회사에 산정 내역을 요청하고,
+                해결되지 않으면 노동청(고용노동부) 진정이나 대한법률구조공단 상담을 이용할 수 있습니다. 퇴직금 청구권은 3년간 행사할 수 있습니다.
+              </p>
+            </details>
+            <details>
+              <summary>계산 결과가 실제 지급액과 얼마나 차이 나나요?</summary>
+              <p>
+                이 계산기는 평균임금과 법정 산식을 그대로 적용한 추정치입니다. 실제 금액은 3개월 안에 실제로 지급된 수당의 범위,
+                통상임금 판정, 중간정산·휴직기간 처리, 퇴직연금 운용수익에 따라 달라집니다. 퇴직소득세는 국세청의 근로소득 간이세액
+                프로그램과 원 단위 처리에서 몇백 원 정도 차이가 날 수 있습니다.
+              </p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
          사이트 공통 안내
          ========================================================= -->
     <section class="doc" id="guide">
@@ -1627,6 +1923,9 @@
           <li>소득세법 제47조(근로소득공제)·제50조(인적공제)·제55조(기본세율)·제59조(근로소득세액공제)·제59조의2(자녀세액공제) — <a href="https://www.law.go.kr/법령/소득세법" target="_blank" rel="noopener nofollow">국가법령정보센터</a>, <a href="https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7873&amp;mi=6437" target="_blank" rel="noopener nofollow">국세청</a></li>
           <li>은행업감독규정 제29조의2(차주단위 DSR: 은행 40%·비은행 50%), 은행연합회 2026년 하반기 스트레스 DSR 운영방안(2026.7.1~12.31) — <a href="https://www.fsc.go.kr" target="_blank" rel="noopener nofollow">금융위원회</a></li>
           <li>주택임대차보호법 제7조의2(월차임 전환 시 산정률 제한: 기준금리 + 2%p, 2026년 12월 5.25%) — <a href="https://www.law.go.kr/법령/주택임대차보호법" target="_blank" rel="noopener nofollow">국가법령정보센터</a>, <a href="https://www.bok.or.kr" target="_blank" rel="noopener nofollow">한국은행 기준금리</a></li>
+          <li>근로자퇴직급여 보장법 제4조(적용 범위)·제8조(퇴직금 지급)·제9조(지급 기한), 같은 법 시행령 제5조(평균임금 산정) — <a href="https://www.law.go.kr/법령/근로자퇴직급여보장법" target="_blank" rel="noopener nofollow">국가법령정보센터</a>, <a href="https://www.moel.go.kr" target="_blank" rel="noopener nofollow">고용노동부</a></li>
+          <li>근로기준법 제2조(평균임금·통상임금의 정의) — <a href="https://www.law.go.kr/법령/근로기준법" target="_blank" rel="noopener nofollow">국가법령정보센터</a></li>
+          <li>소득세법 제48조(퇴직소득공제: 근속연수공제·환산급여공제), 제55조 제2항(퇴직소득 기본세율) — <a href="https://www.law.go.kr/법령/소득세법" target="_blank" rel="noopener nofollow">국가법령정보센터</a>, <a href="https://www.nts.go.kr" target="_blank" rel="noopener nofollow">국세청</a></li>
           <li>신고·납부 — <a href="https://www.wetax.go.kr" target="_blank" rel="noopener nofollow">위택스</a>, <a href="https://www.hometax.go.kr" target="_blank" rel="noopener nofollow">홈택스</a></li>
         </ul>
       </div>

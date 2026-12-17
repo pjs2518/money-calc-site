@@ -103,6 +103,13 @@ async function main() {
     assert(t.indexOf('883,333') !== -1 && t.indexOf('925,000') !== -1, '월 주거비가 없음: ' + t.slice(0, 180));
     assert(t.indexOf('3.84%') !== -1, '전월세 전환율이 없음');
   });
+  check('퇴직금 결과가 초기값(2020-01-01 입사·2026-12-31 퇴사·월급여 350만·상여 700만)으로 계산된다', () => {
+    const t = text(dom, '#sev-result');
+    assert(t.indexOf('27,972,901') !== -1, '법정 퇴직금이 없음: ' + t.slice(0, 200));
+    assert(t.indexOf('27,595,421') !== -1, '실수령 퇴직금이 없음: ' + t.slice(0, 200));
+    assert(t.indexOf('133,152') !== -1, '1일 평균임금이 없음');
+    assert(t.indexOf('퇴직소득세') !== -1 && t.indexOf('지방소득세') !== -1, '세금 내역이 없음');
+  });
 
   console.log('\n[B] 탭 전환');
   check('2번 탭을 누르면 근로장려금 패널만 보인다', () => {
@@ -124,6 +131,9 @@ async function main() {
     assert(doc.getElementById('calc-salary').hidden === true, '다른 패널이 보임');
     doc.getElementById('tab-rent').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
     assert(doc.getElementById('calc-rent').hidden === false, '전세·월세 패널이 숨겨져 있음');
+    doc.getElementById('tab-sev').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+    assert(doc.getElementById('calc-sev').hidden === false, '퇴직금 패널이 숨겨져 있음');
+    assert(doc.getElementById('calc-rent').hidden === true, '다른 패널이 보임');
     doc.getElementById('tab-acq').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
   });
   check('키보드 화살표로 탭 이동', () => {
@@ -303,20 +313,64 @@ async function main() {
     assert(monthly.value === '80', '만원 복귀 오류: ' + monthly.value);
   });
 
+  console.log('\n[C3] 퇴직금 입력 → 재계산');
+  check('퇴직금: 급여를 3개월 합계로 바꿔도 결과가 같다', () => {
+    doc.getElementById('tab-sev').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+    const totalMode = doc.getElementById('sev-pay-total');
+    totalMode.checked = true;
+    totalMode.dispatchEvent(new window.Event('change', { bubbles: true }));
+    const pay = doc.getElementById('sev-pay');
+    pay.value = '1,050';
+    pay.dispatchEvent(new window.Event('input', { bubbles: true }));
+    pay.dispatchEvent(new window.Event('change', { bubbles: true }));
+    const t = text(dom, '#sev-result');
+    assert(t.indexOf('27,972,901') !== -1, '3개월 합계 모드 결과가 다름: ' + t.slice(0, 200));
+    assert(t.indexOf('10,500,000') !== -1, '3개월 급여 합계가 없음: ' + t.slice(0, 240));
+  });
+  check('퇴직금: 1년 미만 근속으로 바꾸면 미발생으로 표시된다', () => {
+    const hire = doc.getElementById('sev-hire');
+    hire.value = '2026-03-01';
+    hire.dispatchEvent(new window.Event('change', { bubbles: true }));
+    const t = text(dom, '#sev-result');
+    assert(t.indexOf('법정 퇴직금이 발생하지 않습니다') !== -1, '판정 오류: ' + t.slice(0, 200));
+    assert(t.indexOf('0원') !== -1, '금액이 0원으로 표시되지 않음');
+  });
+  check('퇴직금: 퇴사일을 비우면 필드 오류로 안내한다', () => {
+    const resign = doc.getElementById('sev-resign');
+    resign.value = '';
+    resign.dispatchEvent(new window.Event('change', { bubbles: true }));
+    const t = text(dom, '#sev-result');
+    assert(t.indexOf('입력을 확인해 주세요') !== -1, '오류 메시지 없음: ' + t.slice(0, 140));
+    assert(
+      doc.querySelector('.field[data-field="resignDate"]').classList.contains('is-invalid'),
+      '퇴사일 필드 오류 표시 없음'
+    );
+  });
+  check('퇴직금: 초기화 버튼이 날짜와 급여를 되돌린다', () => {
+    const reset = doc.querySelector('[data-reset="sev-form"]');
+    reset.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+    assert(doc.getElementById('sev-hire').value === '2020-01-01', '입사일 초기화 안 됨: ' + doc.getElementById('sev-hire').value);
+    assert(doc.getElementById('sev-resign').value === '2026-12-31', '퇴사일 초기화 안 됨');
+    assert(doc.getElementById('sev-pay-monthly').checked, '급여 모드 초기화 안 됨');
+    assert(doc.getElementById('sev-pay').value === '350', '급여 초기화 안 됨: ' + doc.getElementById('sev-pay').value);
+    const t = text(dom, '#sev-result');
+    assert(t.indexOf('27,972,901') !== -1, '초기값 복귀 안 됨: ' + t.slice(0, 200));
+  });
+
   console.log('\n[D] 콘텐츠·SEO 점검');
   check('모든 탭 대상 패널이 존재한다', () => {
     const tabs = Array.prototype.slice.call(doc.querySelectorAll('[role="tab"]'));
-    assert(tabs.length === 6, '탭 개수: ' + tabs.length);
+    assert(tabs.length === 7, '탭 개수: ' + tabs.length);
     tabs.forEach((tab) => {
       assert(doc.getElementById(tab.getAttribute('aria-controls')), '패널 없음: ' + tab.getAttribute('aria-controls'));
     });
-    ['calc-salary', 'calc-dsr', 'calc-rent'].forEach((id) => {
+    ['calc-salary', 'calc-dsr', 'calc-rent', 'calc-sev'].forEach((id) => {
       assert(doc.getElementById(id), '새 패널 없음: ' + id);
     });
   });
-  check('광고 슬롯이 8개 있고 기본은 숨김 상태', () => {
+  check('광고 슬롯이 9개 있고 기본은 숨김 상태', () => {
     const slots = doc.querySelectorAll('.ad-slot');
-    assert(slots.length === 8, '광고 슬롯 개수: ' + slots.length);
+    assert(slots.length === 9, '광고 슬롯 개수: ' + slots.length);
     assert(!doc.documentElement.classList.contains('ads-enabled'), 'ads-enabled 클래스가 미리 붙어 있음');
   });
   check('구조화 데이터 FAQ에 새 계산기 질문이 들어 있다', () => {
@@ -327,6 +381,7 @@ async function main() {
     assert(faqText.indexOf('월급 실수령액은 어떤 요율') !== -1, '실수령액 FAQ 없음');
     assert(faqText.indexOf('DSR 대출 한도는 어떻게') !== -1, 'DSR FAQ 없음');
     assert(faqText.indexOf('전세와 월세 중 어느 쪽') !== -1, '전세·월세 FAQ 없음');
+    assert(faqText.indexOf('퇴직금은 어떻게 계산하고') !== -1, '퇴직금 FAQ 없음');
   });
   check('구조화 데이터(JSON-LD)가 유효한 JSON 이다', () => {
     const scripts = doc.querySelectorAll('script[type="application/ld+json"]');

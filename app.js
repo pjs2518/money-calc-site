@@ -112,7 +112,7 @@
     });
   });
 
-  var PANEL_IDS = ['calc-loan', 'calc-eitc', 'calc-acq', 'calc-salary', 'calc-dsr', 'calc-rent'];
+  var PANEL_IDS = ['calc-loan', 'calc-eitc', 'calc-acq', 'calc-salary', 'calc-dsr', 'calc-rent', 'calc-sev'];
 
   function syncFromHash() {
     var hash = (location.hash || '').replace('#', '');
@@ -242,6 +242,13 @@
       { field: 'monthlyDeposit', keywords: ['월세 보증금'] },
       { field: 'monthlyRent', keywords: ['월세를', '월세는'] },
       { field: 'opportunity', keywords: ['기대수익률'] }
+    ],
+    'sev-form': [
+      { field: 'hireDate', keywords: ['입사일'] },
+      { field: 'resignDate', keywords: ['퇴사일', '재직기간'] },
+      { field: 'pay', keywords: ['급여'] },
+      { field: 'bonus', keywords: ['상여금'] },
+      { field: 'leave', keywords: ['연차수당'] }
     ]
   };
 
@@ -1048,6 +1055,159 @@
   }
 
   /* ---------------------------------------------------------------
+   * 계산기 7 · 퇴직금
+   * ------------------------------------------------------------- */
+  var sevForm = document.getElementById('sev-form');
+  var sevResult = document.getElementById('sev-result');
+  var sevPayHint = document.getElementById('sev-pay-hint');
+
+  function readSevInput() {
+    var modeInput = sevForm ? sevForm.querySelector('input[name="payMode"]:checked') : null;
+    return {
+      hireDate: document.getElementById('sev-hire').value,
+      resignDate: document.getElementById('sev-resign').value,
+      payMode: modeInput ? modeInput.value : 'monthly',
+      payAmount: getAmount('sev-pay'),
+      annualBonus: getAmount('sev-bonus'),
+      annualLeaveAllowance: getAmount('sev-leave')
+    };
+  }
+
+  /** 날짜를 '2026. 12. 31.' 로 */
+  function dotDate(value) {
+    var parts = String(value || '').split('-');
+    if (parts.length !== 3) return value || '—';
+    return parts[0] + '. ' + Number(parts[1]) + '. ' + Number(parts[2]) + '.';
+  }
+
+  function serviceYearsText(years) {
+    return years.toFixed(1) + '년';
+  }
+
+  function renderSev(data) {
+    var level = data.verdict.level;
+    var icon = level === 'good' ? '✔' : level === 'bad' ? '!' : '·';
+    var html = '';
+
+    html += '<div class="verdict verdict--' + level + '">';
+    html += '<p class="verdict__title"><span aria-hidden="true">' + icon + '</span>' + data.verdict.title + '</p>';
+    html += '<p class="verdict__desc">' + data.verdict.detail + '</p>';
+    html += '</div>';
+
+    html += '<div class="result-body">';
+    html += '<div class="result-hero">';
+    html += '<p class="result-hero__label">' + (data.eligible ? '예상 실수령 퇴직금' : '법정 퇴직금') + '</p>';
+    html += '<p class="result-hero__value">' + won(data.netSeverance) + '<span>원</span></p>';
+    html +=
+      '<p class="result-hero__sub">' +
+      (data.eligible
+        ? '세전 ' + won(data.severancePay) + '원 − 퇴직소득세·지방소득세 ' + won(data.totalTax) + '원'
+        : '재직 ' + data.workDays + '일(약 ' + serviceYearsText(data.workYears) + ') · 계속근로 1년 미만') +
+      '</p>';
+    html += '</div>';
+
+    html += '<div class="result-grid">';
+    html +=
+      '<div class="mini mini--accent"><span class="mini__label">법정 퇴직금 (세전)</span><span class="mini__value">' +
+      wonShort(data.severancePay) +
+      '</span></div>';
+    html +=
+      '<div class="mini"><span class="mini__label">1일 평균임금</span><span class="mini__value">' +
+      won(Math.round(data.averageDailyWage)) +
+      '원</span></div>';
+    html +=
+      '<div class="mini"><span class="mini__label">재직일수</span><span class="mini__value">' +
+      won(data.workDays) +
+      '일 · ' +
+      serviceYearsText(data.workYears) +
+      '</span></div>';
+    html +=
+      '<div class="mini ' +
+      (data.totalTax > 0 ? 'mini--warn' : '') +
+      '"><span class="mini__label">퇴직소득세·지방소득세</span><span class="mini__value">' +
+      wonShort(data.totalTax) +
+      '</span></div>';
+    html += '</div>';
+
+    html += '<p class="result-subtitle">평균임금 산정 (퇴직 전 3개월)</p>';
+    html += '<dl class="breakdown">';
+    html += breakdownRow('최근 3개월 급여 (' + (data.payMode === 'monthly' ? '월급여 ' + won(data.monthlyPay) + '원 × 3' : '3개월 합계') + ')', won(data.threeMonthPay) + '원');
+    html += breakdownRow('연간 상여금 반영 (연 3/12)', won(data.bonusShare) + '원');
+    html += breakdownRow('연간 미사용 연차수당 반영 (연 3/12)', won(data.leaveShare) + '원');
+    html += breakdownRow('3개월 임금 총액', won(data.averageWageTotal) + '원');
+    html += breakdownRow('최근 3개월 총 일수', data.payDays + '일');
+    html += breakdownRow('1일 평균임금', won(Math.round(data.averageDailyWage)) + '원', true);
+    html += '</dl>';
+
+    html += '<p class="result-subtitle">법정 퇴직금</p>';
+    html += '<dl class="breakdown">';
+    html += breakdownRow('입사일 ~ 퇴사일', dotDate(data.hireDate) + ' ~ ' + dotDate(data.resignDate));
+    html += breakdownRow('총 재직일수', won(data.workDays) + '일 (약 ' + serviceYearsText(data.workYears) + ')');
+    html += breakdownRow('1년 이상 여부 (365일 기준)', data.eligible ? '충족' : '미달 — 법정 퇴직금 없음');
+    html += breakdownRow('법정 퇴직금 = 평균임금 × 30일 × (재직일수 ÷ 365)', won(data.severancePay) + '원', true);
+    html += '</dl>';
+
+    if (data.eligible) {
+      html += '<p class="result-subtitle">퇴직소득세 계산 (분리과세)</p>';
+      html += '<dl class="breakdown">';
+      html += breakdownRow('근속연수 (재직일수 ÷ 365)', Number(data.taxYears.toFixed(2)) + '년');
+      html += breakdownRow('근속연수공제', won(data.serviceDeduction) + '원');
+      html += breakdownRow('환산급여 = (퇴직금 − 근속연수공제) × 12 ÷ 근속연수', won(data.convertedWage) + '원');
+      html += breakdownRow('환산급여공제', won(data.convertedDeduction) + '원');
+      html += breakdownRow('과세표준', won(data.taxBase) + '원');
+      html += breakdownRow('퇴직소득세 (기본세율 × 근속연수 ÷ 12)', won(data.incomeTax) + '원');
+      html += breakdownRow('지방소득세 (퇴직소득세의 10%)', won(data.localIncomeTax) + '원');
+      html += breakdownRow('세금 합계', won(data.totalTax) + '원');
+      html += breakdownRow('예상 실수령 퇴직금', won(data.netSeverance) + '원', true);
+      html += '</dl>';
+    }
+
+    html += copyButton('sev');
+    var note =
+      '<p class="result-note">' +
+      (data.eligible
+        ? '<strong>퇴직금을 IRP(개인형 퇴직연금)로 이체하면 퇴직소득세 ' +
+          won(data.totalTax) +
+          '원을 바로 내지 않고 연금 수령 때까지 미룰 수 있습니다.</strong> 55세 이후 연금으로 받으면 퇴직소득세의 30%(10년 초과 수령 시 40%)를 줄여 줍니다. '
+        : '<strong>계속근로기간 1년 미만은 법정 퇴직금 지급 대상이 아닙니다.</strong> 취업규칙·근로계약의 사내 퇴직금 약정과 퇴직연금(DC) 부담금은 별도로 확인하세요. ') +
+      '3개월 임금은 퇴직 전 실제 지급액을 기준으로 상여금·연차수당은 연 3/12로 환산했습니다. 평균임금이 통상임금보다 적으면 통상임금을 기준으로 해야 하므로(근로기준법 제2조 제2항), 실제 금액은 급여명세서와 회사 산정 내역으로 확인하세요.</p>';
+    html += note;
+    html += '</div>';
+
+    sevResult.innerHTML = html;
+
+    copyRegistry.sev =
+      '[퇴직금 계산]\n' +
+      dotDate(data.hireDate) + ' ~ ' + dotDate(data.resignDate) + ' (재직 ' +
+      won(data.workDays) + '일, 약 ' + serviceYearsText(data.workYears) + ')\n' +
+      '1일 평균임금 ' + won(Math.round(data.averageDailyWage)) + '원 (3개월 임금 총액 ' + won(data.averageWageTotal) + '원 ÷ ' + data.payDays + '일)\n' +
+      '법정 퇴직금 ' + won(data.severancePay) + '원\n' +
+      (data.eligible
+        ? '퇴직소득세 ' + won(data.incomeTax) + '원 · 지방소득세 ' + won(data.localIncomeTax) + '원\n예상 실수령 ' + won(data.netSeverance) + '원\n'
+        : '1년 미만 근속 — 법정 퇴직금 없음\n') +
+      '※ 상여금·연차수당은 연 3/12 반영, 실제 금액은 회사 산정 내역 확인 필요.';
+  }
+
+  function calcSev() {
+    if (!sevForm) return;
+    clearFieldErrors(sevForm);
+    var input = readSevInput();
+    if (sevPayHint) {
+      sevPayHint.textContent =
+        input.payMode === 'monthly'
+          ? '월급여 350만원이면 350을 입력하세요. ‘3개월 합계’를 고르면 1,050처럼 3개월치를 넣습니다.'
+          : '퇴직 전 3개월 동안 받은 급여를 합쳐 넣으세요. 월급여 350만원이면 1,050입니다.';
+    }
+    var result = MC.severance(input);
+    if (!result.ok) {
+      renderError(sevResult, result.errors);
+      showFormErrors(sevForm, result.errors);
+      return;
+    }
+    renderSev(result);
+  }
+
+  /* ---------------------------------------------------------------
    * 폼 연결 + 실시간 계산
    * ------------------------------------------------------------- */
   function debounce(fn, delay) {
@@ -1094,6 +1254,7 @@
   bindForm(salaryForm, calcSalary);
   bindForm(dsrForm, calcDsr);
   bindForm(rentForm, calcRent);
+  bindForm(sevForm, calcSev);
 
   if (acqForm) {
     acqForm.addEventListener('change', syncTempVisibility);
@@ -1107,4 +1268,5 @@
   if (salaryForm) calcSalary();
   if (dsrForm) calcDsr();
   if (rentForm) calcRent();
+  if (sevForm) calcSev();
 })();

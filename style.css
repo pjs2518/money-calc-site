@@ -456,6 +456,17 @@ select.input {
   background-position: right 14px center;
   cursor: pointer;
 }
+/* 날짜 입력 (퇴직금: 입사일·퇴사일) */
+input.input[type="date"] {
+  text-align: left;
+  font-weight: 600;
+  font-size: 15.5px;
+  min-height: 47px;
+}
+input.input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0.55;
+  cursor: pointer;
+}
 .input-wrap--select {
   overflow: visible;
 }
