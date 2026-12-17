@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# 배포 후 실제 도메인으로 바꿔 주세요.
+Sitemap: https://jolly-pony-f14e83.netlify.app/sitemap.xml
